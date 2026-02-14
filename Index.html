@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Love Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Night Mode (Default) */
+            --bg-main: #0a0406;
+            --primary-color: #ff0a43; /* سووری ئاگرین */
+            --secondary-color: #ff00cc;
+            --text-color: #ffffff;
+            --circle-bg: rgba(255, 255, 255, 0.05);
+            --wave-color: rgba(255, 10, 67, 0.4);
+            --glass-bg: rgba(20, 5, 10, 0.6);
+        }
+
+        /* Day Mode */
+        [data-theme="day"] {
+            --bg-main: #fff0f6; /* پەمەیی زۆر کاڵ */
+            --primary-color: #ff6b9d; /* پەمەیی ناسک */
+            --secondary-color: #ffb7c5;
+            --text-color: #5d2e46;
+            --circle-bg: rgba(255, 107, 157, 0.1);
+            --wave-color: rgba(255, 107, 157, 0.3);
+            --glass-bg: rgba(255, 255, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.5s ease;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Amiri', serif;
+            color: var(--text-color);
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.2);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            font-size: 1.5rem;
+            background: var(--circle-bg);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 1px solid var(--primary-color);
+        }
+
+        /* Lock Screen Layout */
+        .lock-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between; /* Space out elements */
+            padding: 80px 20px 60px 20px;
+            z-index: 10;
+            transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .time-container {
+            text-align: center;
+        }
+
+        .time {
+            font-size: 5rem;
+            font-weight: 200;
+            font-family: -apple-system, sans-serif;
+            text-shadow: 0 0 15px var(--wave-color);
+        }
+
+        .date {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-top: -10px;
+            letter-spacing: 1px;
+        }
+
+        /* Heart Scanner with Waves */
+        .scanner-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Pulse Waves (Circles) */
+        .wave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 1px solid var(--primary-color);
+            opacity: 0;
+            transform: scale(0.5);
+            animation: ripple 3s infinite linear;
+        }
+
+        .wave:nth-child(1) { animation-delay: 0s; }
+        .wave:nth-child(2) { animation-delay: 1s; }
+        .wave:nth-child(3) { animation-delay: 2s; }
+
+        @keyframes ripple {
+            0% { transform: scale(0.5); opacity: 0; border-width: 4px; }
+            30% { opacity: 0.6; }
+            100% { transform: scale(1.8); opacity: 0; border-width: 0px; }
+        }
+
+        /* The Button Itself */
+        .heart-btn {
+            width: 100px;
+            height: 100px;
+            background: var(--circle-bg);
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 0 20px var(--wave-color);
+        }
+
+        .heart-icon {
+            width: 50px;
+            height: 50px;
+            fill: none;
+            stroke: var(--text-color);
+            stroke-width: 1.5;
+            z-index: 5;
+            transition: 0.3s;
+        }
+
+        /* Filling Animation */
+        .heart-fill {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, var(--primary-color), var(--secondary-color));
+            transition: bottom 2s ease-in-out; 
+            border-radius: 50%;
+            opacity: 0.9;
+        }
+
+        /* Active State (Holding) */
+        .scanning .heart-fill {
+            bottom: 0%;
+        }
+        
+        .scanning .heart-btn {
+            transform: scale(0.95);
+            border-color: var(--primary-color);
+        }
+
+        .scanning .heart-icon {
+            fill: rgba(255,255,255,0.2);
+            stroke: #fff;
+            transform: scale(1.1);
+        }
+
+        /* Faster waves when scanning */
+        .scanning ~ .wave {
+            animation-duration: 1s;
+            border-color: var(--secondary-color);
+        }
+
+        .instruction {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            animation: fadeText 2s infinite;
+        }
+
+        @keyframes fadeText { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+        /* UNLOCKED CONTENT */
+        .main-content {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: 0.8s ease;
+            pointer-events: none; /* Prevent clicks when hidden */
+        }
+
+        body.unlocked .lock-screen {
+            transform: translateY(-100vh);
+            opacity: 0;
+        }
+        
+        body.unlocked .main-content {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: all;
+        }
+
+        .final-heart {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            fill: var(--primary-color);
+            filter: drop-shadow(0 0 10px var(--primary-color));
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        .message-box {
+            background: var(--circle-bg);
+            border: 1px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            max-height: 60vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <span id="theme-icon">🌙</span>
+        </div>
+
+        <div class="lock-screen" id="lockScreen">
+            <div class="time-container">
+                <div class="time" id="time">12:00</div>
+                <div class="date">دەروونم</div>
+            </div>
+
+            <div class="scanner-container">
+                <div class="heart-btn" id="btn" 
+                     ontouchstart="startScan()" ontouchend="stopScan()" 
+                     onmousedown="startScan()" onmouseup="stopScan()">
+                    
+                    <div class="heart-fill"></div>
+                    <svg class="heart-icon" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+
+            <p class="instruction">پەنجە لەسەر دڵم ڕابگرە</p>
+        </div>
+
+        <div class="main-content">
+            <svg class="final-heart" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <h2 style="color: var(--primary-color); margin-bottom: 10px;">تاقانەکەم</h2>
+            <div class="message-box">
+                <p id="typing-text" style="font-size: 1rem; line-height: 1.8; min-height: 80px; white-space: pre-line;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Logic
+        let isNight = true;
+        const icon = document.getElementById('theme-icon');
+        
+        function toggleTheme() {
+            isNight = !isNight;
+            if(isNight) {
+                document.body.removeAttribute('data-theme');
+                icon.innerText = "🌙";
+            } else {
+                document.body.setAttribute('data-theme', 'day');
+                icon.innerText = "☀️";
+            }
+        }
+
+        // Clock
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('time').innerText = 
+                now.getHours().toString().padStart(2,'0') + ":" + 
+                now.getMinutes().toString().padStart(2,'0');
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Unlock Logic
+        let timer;
+        const btn = document.getElementById('btn');
+        const lockScreen = document.getElementById('lockScreen');
+
+        function startScan() {
+            btn.classList.add('scanning');
+            // Unlock after 2 seconds
+            timer = setTimeout(() => {
+                document.body.classList.add('unlocked');
+                setTimeout(typeMessage, 800);
+            }, 2000);
+        }
+
+        function stopScan() {
+            btn.classList.remove('scanning');
+            clearTimeout(timer);
+        }
+
+        // Typing Message - POEM ADDED HERE
+        // بەکارهێنانی ` (backticks) بۆ ئەوەی دێڕەکان وەک خۆیان بن
+        const message = `دەروونەکەم.. ئەی ناسکترین گوڵی باخی ژینم
+ئەم چەند ڕۆژە کە بێدەنگم، وا نەزانی کە ناتبینم
+گەر نەمدواندووی، گەر دوور بووم و پەیامێکم نەناردووە
+تەنها لەبەر چاوەکانی تۆ، ئەم دوورییەم هەڵبژاردووە
+
+ویستم کەمێک پشوو بدەی، ئازیزەکەم بحەسێتەوە
+تا ماندووییت دەڕەوێتەوە و بزە دەخەیتە سەر لێوە
+دڵم لای تۆ جێهێشتووە، ئاگادارتە و پاسەوانە
+بێدەنگیم پڕ لە هاوارە، بۆ تۆیە ئەی شیرین گیانە
+
+تاقانەکەم.. چاوەڕێتم تا هەست دەکەی کە باشتر بووی
+تا دێیتەوە و پێم دەڵێی کە، بۆ دڵی من وەکوو نوور بووی
+تۆ باش بە بۆم، ئیتر با من بە بێدەنگی هەر چاوەڕێم
+تۆ دەروونی، تۆ هەناسەی، بێ تۆ تاریکە ڕێ و جێم`;
+
+        let i = 0;
+        const textElement = document.getElementById('typing-text');
+        
+        function typeMessage() {
+            if (i < message.length) {
+                textElement.innerHTML += message.charAt(i);
+                i++;
+                // کەمێک خێراترم کرد (40ms) چونکە شیعرەکە درێژە
+                setTimeout(typeMessage, 40);
+            }
+        }
+    </script>
+</body>
+</html>
